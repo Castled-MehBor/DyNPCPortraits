@@ -9,9 +9,17 @@ To use this mod, go to the tModLoader user data folder (usually in a folder like
 > > The "Portraits" folder should contain the text file with all locale-string/relative-portrait-image-path pairs you want this mod to use, as well as all of the portrait images.
         -> The portrait images should be PNGs, and it is recommended that they are 200x200 and formatted in a similar way to how 1.4.5 Terraria formats their portrait images
 
-> > "entries.txt" should be a file with two-valued comma-separated entries of the form 'locale.string,relative.path.of.portrait.image', each on a new line. This mod will read this file and associate each portrait image with the respective locale string **or NPC
+> > "entries.txt" should be a file with two-valued comma-separated entries of the form 'locale.string,relative.path.of.portrait.image', each on a new line. This mod will read this file and associate each portrait image with the respective locale string **or NPC, ***with or without additional criteria
         -> 'locale.string' is the locale string corresponding to an NPC dialog: you can find these in localisation .json files for vanilla Terraria or .hjson files for mods
         -> 'relative.path.of.portrait.image' will be interpreted as the file path "(tModLoader user data folder)/Portraits/relative/path/of/portrait/image.png"
                 => So, if an NPC gives dialog that uses 'locale.string' as the localisation key, then a portrait will be displayed using the image at "(tModLoader user data folder)/Portraits/relative/path/of/portrait/image.png" as the portrait image
 
-> > **Instead of a portrait image displaying for a specific locale string, you can have it display by default (i.e. anytime an NPC's dialog does not correspond to a locale string) by replacing 'locale-string' with '[vanilla NPC ID]' for a vanilla NPC or '[ModName.NPCName]' for a modded NPC
+> > **Instead of a portrait image displaying for a specific locale string, you can have it display by default (i.e. any time an NPC's dialog does not correspond to a locale string) by replacing 'locale-string' with '[vanilla NPC ID]' for a vanilla NPC or '[ModName.NPCName]' for a modded NPC
+    > > ***Due to the fact that Happiness dialog is created with several locale strings, the criteria to display a portrait when 'Happiness' is displayed will
+    instead use the actual Happiness value itself rather than any particular locale string. Write '[<identifier>|LowerHappinessBound|UpperHappinesBound]', where <identifier> is a vanilla NPC ID or modded NPC ID, and __HappinesBound is a decimal value representing a shop cost modifier influenced by NPC happiness,
+    where values < 1 mean high happiness, and values > 1 mean low happiness. 
+
+> > Entries may have more than two comma-separated entries for miscellaneous purposes such as comments (ex. 'LegacyDialog.4,merchant.advertising, Sword beats paper'); everything after the 2nd value will be ignored.
+Furthermore, additional new lines will be ignored, so you may add blank lines for readability
+
+> > Portraits will display for ANY NPC dialog, even those triggered by miscellaneous buttons such as the Angler's "Quest" button

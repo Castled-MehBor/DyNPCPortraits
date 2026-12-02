@@ -1,5 +1,4 @@
 ﻿using MonoMod.Cil;
-using NPCPortraits.UI;
 using System;
 using System.Text.RegularExpressions;
 using Terraria;
@@ -15,56 +14,34 @@ namespace NPCPortraits.IL
         public override void Load()
         {
             // As many methods that I can identify in which a locale string is obtained in a unique way
-            IL_LocalizedText.FormatWith += HookFormatWith;
-            IL_LocalizedText.Format += HookFormat;
-            IL_Language.GetTextValue_string += HookGetTextValue;
+            IL_LocalizedText.FormatWith += Hook_FormatWith;
+            IL_LocalizedText.Format += Hook_Format;
+            IL_Language.GetTextValue_string += Hook_GetTextValue;
 
-            IL_Main.HoverOverNPCs += HookHoverOverNPCs;
+            // Has the block where Main.npcChatText is set to a happiness report
+            IL_Main.GUIChatDrawInner += Hook_GUIChatDrawInner;
         }
-        private static void HookHoverOverNPCs(ILContext il)
+        private static void Hook_GUIChatDrawInner(ILContext il)
         {
             try
             {
                 var c = new ILCursor(il);
 
-                // Find, and go to, the line in which 'npc.GetChat' is called
-                c.GotoNext(i => i.MatchCallvirt(typeof(NPC).GetMethod("GetChat", [])));
+                // Go to where the happiness report is displayed
+                c.GotoNext(MoveType.After,
+                    i => i.MatchLdfld(typeof(ShoppingSettings).GetField("HappinessReport")), 
+                    i => i.MatchStsfld(typeof(Main).GetField("npcChatText"))
+                    );
 
-                // Set RecordingFlag to true; this will record all calls to Format methods while GetChat is called 
-                c.EmitDelegate(() => { NPCPortraits.RecordingFlag = true; });
-
-                // Now go past 'GetChat()' and the line where npcGetChat is set
-                c.Index += 2;
-
-                // Set RecordingFlag to false, because 'GetChat()' has been called at this point and all information has been collected
-                c.EmitDelegate(() => { NPCPortraits.RecordingFlag = false; });
-
-                // Get the npcChatText and put it on the stack; it will be passed into the below delegate
-                c.Emit(Ldsfld, typeof(Main).GetField(nameof(Main.npcChatText)));
-
-                // Push the first key on the stack such that the stringportrait's text is the same object as npcChatText - if no such key exists, return null
-                // This will be used as a method argument
-                c.EmitDelegate((string text) => NPCPortraits.MatchTextWithLocale(text));
-
-                // Get the NPC in question
-                // This will be used as a method argument
-                c.Emit(Ldloc_2);
-
-                c.EmitDelegate((string key, NPC npc) =>
-                {
-                    ModContent.GetInstance<NPCPortraitsDisplay>().ShowPortrait(Main.LocalPlayer.talkNPC, key ?? (npc.ModNPC != null ? $"{npc.ModNPC.Mod.Name}.{npc.ModNPC.Name}" : $"{npc.type}"));
-                });
-
-                // Clear the temp dictionary and set the label here, because this should always be done regardless of if a key was found or not
-                c.EmitDelegate(() => { NPCPortraits.ClearTemp(); });
-
+                c.EmitDelegate(() => { NPCPortraits.isHappinessReport = true; });
             }
             catch (Exception e)
             {
                 throw new ILPatchFailureException(ModContent.GetInstance<NPCPortraits>(), il, e);
             }
         }
-        private static void HookFormat(ILContext il)
+
+        private static void Hook_Format(ILContext il)
         {
             try
             {
@@ -96,7 +73,7 @@ namespace NPCPortraits.IL
                 throw new ILPatchFailureException(ModContent.GetInstance<NPCPortraits>(), il, e);
             }
         }
-        private static void HookFormatWith(ILContext il)
+        private static void Hook_FormatWith(ILContext il)
         {
             try
             {
@@ -132,7 +109,7 @@ namespace NPCPortraits.IL
          * and NOT the instance method LanguageManager.GetTextValue;
          * Not sure why, but applying an injection to the latter method leads to indeterminate behavior.
         */
-        private static void HookGetTextValue(ILContext il)
+        private static void Hook_GetTextValue(ILContext il)
         {
             try
             {

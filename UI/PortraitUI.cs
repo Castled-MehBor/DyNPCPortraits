@@ -10,8 +10,8 @@ namespace NPCPortraits.UI
 {
     public class PortraitUI : UIState
     {
-        // Hide the current portrait if the player's talkNPC isn't equal to this value
-        private int TalkNPC = -1;
+        // Hide the current portrait if the player's TalkNPC isn't the same
+        private NPC TalkNPC = null;
 
         private static Texture2D PortraitHolderImage = ModContent.Request<Texture2D>("NPCPortraits/Resources/PortraitImageHolder", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
         private static Texture2D DisplayImage;
@@ -26,11 +26,11 @@ namespace NPCPortraits.UI
 
         public bool HasImage => DisplayImage != null;
 
-        public PortraitUI(int npc, string key)
+        public PortraitUI(NPC npc, string key)
         {
             TalkNPC = npc;
 
-            // If the locale string is not recognized, this will throw an exception - i.e., a portrait will not be drawn
+            // If the locale string is not recognized, this will be null; a portrait will not be drawn
             DisplayImage = NPCPortraits.TryGetImage(key);
         }
         
@@ -66,7 +66,7 @@ namespace NPCPortraits.UI
             // Two reasons why I'm not just drawing the image, holder, and text manually:
             // 1. UIText has a black outline by default - I would have to make a shader / mess with vanilla rendering systems to otherwise achieve that effect
             // 2. I can position the UIText to always be at the bottom center of the portrait holder
-            npcName = new UIText(Main.npc[TalkNPC].GivenName, 0.85f)
+            npcName = new UIText(TalkNPC.GivenName, 0.85f)
             {
                 HAlign = 0.5f
             };
@@ -88,7 +88,7 @@ namespace NPCPortraits.UI
         protected override void DrawSelf(SpriteBatch spriteBatch)
         {
             Player player = Main.LocalPlayer;
-            if (player.talkNPC == -1 || player.talkNPC != TalkNPC)
+            if (player.TalkNPC != TalkNPC)
                 ModContent.GetInstance<NPCPortraitsDisplay>().HidePortrait();
 
             static Rectangle RectFromRef(UIElement panel) =>

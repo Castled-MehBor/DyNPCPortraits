@@ -38,7 +38,7 @@ namespace NPCPortraits.UI
             }
         }
 
-        public void ShowPortrait(int npc, string locale)
+        public void ShowPortrait(NPC npc, string locale)
         {
             // Display a new portrait if the locale string has a corresponding portrait image
             PortraitUI ui = new(npc, locale);

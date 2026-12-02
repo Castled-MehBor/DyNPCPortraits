@@ -34,6 +34,7 @@ namespace NPCPortraits.IL
         /// <summary>
         /// Used with all IL edits for methods that return formatted strings; injects the necessary code to record the locale string and the formatted text when RecordingFlag is true
         /// </summary>
+        
         internal static void RecordTextInfo(ILCursor c, ILLabel label, int returnValueLocalId, bool firstArgIsKey = false)
         {
             void AddKey(ILCursor c)
@@ -43,7 +44,8 @@ namespace NPCPortraits.IL
                     c.Emit(Ldfld, typeof(LocalizedText).GetField(nameof(LocalizedText.Key)));
             }
 
-            // Check if RecordingFlag is true; if so, also check if the caller LocalizedText's 'Key' is associated with a portrait path. If either are false, do not save any information and just return the string
+            // Check if the caller LocalizedText's 'Key' is associated with a portrait path.
+            // If not, do not save any information and just return the string without executing the below code
             AddKey(c);
             c.EmitDelegate((string key) => NPCPortraits.LocaleCheck(key));
             c.Emit(Brfalse_S, label);
