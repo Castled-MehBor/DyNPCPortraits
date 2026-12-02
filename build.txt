@@ -1,0 +1,4 @@
+displayName = Dynamic NPC Portraits
+author = Castled
+version = 0.1
+side = Client
